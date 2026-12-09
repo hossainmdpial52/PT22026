@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Text Assistant</title>
+<style>
+  body { font-family: Arial, sans-serif; background: #f4f6f8; margin: 0; padding: 20px; color: #222; }
+  .container { max-width: 800px; margin: 0 auto; }
+  h1 { text-align: center; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .tab-btn { padding: 10px 14px; border: none; background: #dde3ea; border-radius: 6px; cursor: pointer; font-size: 14px; }
+  .tab-btn.active { background: #0f766e; color: #fff; }
+  .panel { display: none; background: #fff; padding: 16px; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,0.1); }
+  .panel.active { display: block; }
+  textarea { width: 100%; height: 150px; padding: 8px; box-sizing: border-box; font-size: 14px; }
+  .output { white-space: pre-wrap; background: #eef2f5; padding: 10px; border-radius: 6px; min-height: 60px; margin-top: 10px; }
+  button.run { margin-top: 10px; padding: 10px 18px; border: none; background: #0f766e; color: #fff; border-radius: 6px; cursor: pointer; font-size: 14px; }
+  label { display: block; margin-top: 10px; }
+  input[type=number] { width: 70px; padding: 4px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Smart Text Assistant</h1>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="summarizer">Text Summarizer</button>
+    <button class="tab-btn" data-tab="counter">Word Counter</button>
+    <button class="tab-btn" data-tab="keywords">Keyword Extractor</button>
+    <button class="tab-btn" data-tab="analyzer">Text Analyzer</button>
+    <button class="tab-btn" data-tab="cleaner">Text Cleaner</button>
+  </div>
+
+  <div class="panel active" id="summarizer">
+    <textarea id="in-summarizer" placeholder="Paste your text here..."></textarea>
+    <label>Number of sentences: <input type="number" id="n-summarizer" value="3" min="1" max="10"></label>
+    <button class="run" id="btn-summarizer">Summarize</button>
+    <div class="output" id="out-summarizer"></div>
+  </div>
+
+  <div class="panel" id="counter">
+    <textarea id="in-counter" placeholder="Paste your text here..."></textarea>
+    <button class="run" id="btn-counter">Count</button>
+    <div class="output" id="out-counter"></div>
+  </div>
+
+  <div class="panel" id="keywords">
+    <textarea id="in-keywords" placeholder="Paste your text here..."></textarea>
+    <label>Number of keywords: <input type="number" id="n-keywords" value="5" min="1" max="20"></label>
+    <button class="run" id="btn-keywords">Extract</button>
+    <div class="output" id="out-keywords"></div>
+  </div>
+
+  <div class="panel" id="analyzer">
+    <textarea id="in-analyzer" placeholder="Paste your text here..."></textarea>
+    <button class="run" id="btn-analyzer">Analyze</button>
+    <div class="output" id="out-analyzer"></div>
+  </div>
+
+  <div class="panel" id="cleaner">
+    <textarea id="in-cleaner" placeholder="Paste your text here..."></textarea>
+    <button class="run" id="btn-cleaner">Clean</button>
+    <div class="output" id="out-cleaner"></div>
+  </div>
+</div>
+
+<script>
+// ---------- helper data ----------
+const STOPWORDS = new Set([
+  "a","an","the","and","or","but","if","of","to","in","on","at","for","with","by","from",
+  "as","is","are","was","were","be","been","it","its","this","that","these","those","i",
+  "you","he","she","we","they","them","his","her","our","your","their","not","no","so",
+  "than","then","too","very","can","will","just","do","does","did","has","have","had",
+  "about","into","over","also","which","who","what","when","where","how","all"
+]);
+
+function getWords(text) {
+  return text.toLowerCase().match(/[a-z0-9']+/g) || [];
+}
+
+// ---------- Feature 1: Text Summarizer ----------
+function summarizeText(text, numSentences) {
+  if (!text.trim()) return "Please enter some text.";
+  const sentences = text.trim().split(/(?<=[.!?])\s+/).filter(s => s.trim());
+  if (sentences.length <= numSentences) return text.trim();
+
+  const counts = {};
+  getWords(text).filter(w => !STOPWORDS.has(w)).forEach(w => { counts[w] = (counts[w] || 0) + 1; });
+
+  const scores = sentences.map((sentence, index) => {
+    const words = getWords(sentence).filter(w => !STOPWORDS.has(w));
+    let score = 0;
+    if (words.length > 0) {
+      score = words.reduce((sum, w) => sum + counts[w], 0) / words.length;
+    }
+    return { score, index };
+  });
+
+  const best = scores.sort((a, b) => b.score - a.score).slice(0, numSentences);
+  const bestIndexes = best.map(s => s.index).sort((a, b) => a - b);
+  return bestIndexes.map(i => sentences[i]).join(" ");
+}
+
+// ---------- Feature 2: Word Counter ----------
+function countWords(text) {
+  const words = text.trim() ? text.trim().split(/\s+/) : [];
+  const withSpaces = text.length;
+  const withoutSpaces = text.replace(/ /g, "").length;
+  return "Words: " + words.length + "\n" +
+         "Characters (with spaces): " + withSpaces + "\n" +
+         "Characters (without spaces): " + withoutSpaces;
+}
+
+// ---------- Feature 3: Keyword Extractor ----------
+function extractKeywords(text, topN) {
+  if (!text.trim()) return "Please enter some text.";
+  const keywords = getWords(text).filter(w => !STOPWORDS.has(w) && w.length > 2);
+  if (keywords.length === 0) return "No keywords found.";
+
+  const counts = {};
+  keywords.forEach(w => { counts[w] = (counts[w] || 0) + 1; });
+
+  const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, topN);
+  return sorted.map((item, i) => (i + 1) + ". " + item[0] + " (" + item[1] + ")").join("\n");
+}
+
+// ---------- Feature 4: Text Analyzer ----------
+function analyzeText(text) {
+  const words = text.trim() ? text.trim().split(/\s+/) : [];
+  const sentences = text.split(/[.!?]+/).filter(s => s.trim());
+  const paragraphs = text.split("\n\n").filter(p => p.trim());
+  const average = sentences.length > 0 ? words.length / sentences.length : 0;
+  return "Sentences: " + sentences.length + "\n" +
+         "Paragraphs: " + paragraphs.length + "\n" +
+         "Words: " + words.length + "\n" +
+         "Average words per sentence: " + average.toFixed(1);
+}
+
+// ---------- Feature 5: Text Cleaner ----------
+function cleanText(text) {
+  const lines = text.split(/\r?\n/);
+  const cleaned = [];
+  let lastWasBlank = false;
+  lines.forEach(line => {
+    line = line.replace(/[ \t]+/g, " ").trim();
+    if (line) {
+      cleaned.push(line);
+      lastWasBlank = false;
+    } else if (!lastWasBlank && cleaned.length > 0) {
+      cleaned.push("");
+      lastWasBlank = true;
+    }
+  });
+  return cleaned.join("\n").trim();
+}
+
+// ---------- connect buttons ----------
+function connect(name, fn, hasNumber) {
+  document.getElementById("btn-" + name).addEventListener("click", function () {
+    const text = document.getElementById("in-" + name).value;
+    let result;
+    if (hasNumber) {
+      const n = parseInt(document.getElementById("n-" + name).value, 10) || 1;
+      result = fn(text, n);
+    } else {
+      result = fn(text);
+    }
+    document.getElementById("out-" + name).textContent = result;
+  });
+}
+connect("summarizer", summarizeText, true);
+connect("counter", countWords, false);
+connect("keywords", extractKeywords, true);
+connect("analyzer", analyzeText, false);
+connect("cleaner", cleanText, false);
+
+// ---------- tabs ----------
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", function () {
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById(btn.dataset.tab).classList.add("active");
+  });
+});
+</script>
+</body>
+</html>
