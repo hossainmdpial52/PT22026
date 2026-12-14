@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Task Management System</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Task Management System</h1>
+      <!-- Shows if the backend and database are reachable -->
+      <span id="status" class="status checking">Checking connection...</span>
+    </header>
+
+    <!-- Form to add a new task -->
+    <form id="taskForm">
+      <input type="text" id="title" placeholder="Task title" maxlength="200" required>
+      <input type="text" id="description" placeholder="Description (optional)">
+      <button type="submit" class="btn-add">Add Task</button>
+    </form>
+
+    <p id="message" class="message"></p>
+
+    <!-- Task summary and task list -->
+    <p id="summary" class="summary"></p>
+    <ul id="taskList"></ul>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+services:
+  # MySQL database service
+  db:
+    image: mysql:8.0
+    container_name: wordpress-db
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: wordpress
+      MYSQL_USER: wpuser
+      MYSQL_PASSWORD: wppassword
+      MYSQL_ROOT_PASSWORD: rootpassword
+    volumes:
+      # Persistent storage for database records
+      - db_data:/var/lib/mysql
+
+  # WordPress application service
+  wordpress:
+    image: wordpress:latest
+    container_name: wordpress-app
+    restart: unless-stopped
+    depends_on:
+      - db
+    ports:
+      # Map host port 8000 to container port 80
+      - "8000:80"
+    environment:
+      WORDPRESS_DB_HOST: db:3306
+      WORDPRESS_DB_USER: wpuser
+      WORDPRESS_DB_PASSWORD: wppassword
+      WORDPRESS_DB_NAME: wordpress
+    volumes:
+      # Persistent storage for WordPress files (themes, plugins, uploads)
+      - wp_data:/var/www/html
+
+# Named volumes managed by Docker
+volumes:
+  db_data:
+  wp_data:

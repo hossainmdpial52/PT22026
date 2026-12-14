@@ -1,0 +1,164 @@
+/* Reset default browser spacing */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #f4f6f8;
+  color: #333;
+  padding: 30px 15px;
+}
+
+/* Main white card */
+.container {
+  max-width: 700px;
+  margin: 0 auto;
+  background: white;
+  padding: 25px;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+h1 {
+  font-size: 1.6rem;
+}
+
+/* Connection status badge */
+.status {
+  font-size: 0.8rem;
+  padding: 5px 10px;
+  border-radius: 12px;
+}
+
+.status.checking {
+  background: #e5e7eb;
+  color: #374151;
+}
+
+.status.ok {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.status.error {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+/* Add task form */
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+input {
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  font-size: 14px;
+}
+
+button {
+  padding: 10px 16px;
+  border: none;
+  border-radius: 5px;
+  color: white;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.btn-add {
+  background: #2563eb;
+}
+
+.btn-add:hover {
+  background: #1d4ed8;
+}
+
+/* Message under the form */
+.message {
+  margin-top: 10px;
+  min-height: 20px;
+  color: #166534;
+  font-size: 0.9rem;
+}
+
+.message.error {
+  color: #991b1b;
+}
+
+.summary {
+  margin-top: 15px;
+  color: #666;
+  font-size: 0.9rem;
+}
+
+/* Task list */
+ul {
+  list-style: none;
+  margin-top: 10px;
+}
+
+.task {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  margin-bottom: 8px;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+}
+
+.task .info p {
+  margin: 4px 0;
+  color: #555;
+  font-size: 0.9rem;
+}
+
+.task small {
+  color: #888;
+}
+
+/* Completed tasks look faded with a line through the title */
+.task.done {
+  background: #f0fdf4;
+}
+
+.task.done strong {
+  text-decoration: line-through;
+  color: #888;
+}
+
+.actions {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.btn-toggle {
+  background: #16a34a;
+}
+
+.btn-delete {
+  background: #dc2626;
+}
+
+.empty {
+  padding: 15px;
+  text-align: center;
+  color: #666;
+}

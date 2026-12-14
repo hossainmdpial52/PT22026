@@ -1,0 +1,42 @@
+services:
+  # MySQL database service
+  db:
+    image: mysql:8.0
+    container_name: student-db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: studentdb
+      MYSQL_USER: studentuser
+      MYSQL_PASSWORD: studentpassword
+    volumes:
+      # Persistent storage so student records are not lost
+      - student_db_data:/var/lib/mysql
+    healthcheck:
+      # Checks if MySQL is ready to accept connections
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-prootpassword"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # PHP + Apache application service
+  web:
+    build: .
+    container_name: student-app
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      # Map host port 8081 to container port 80
+      - "8081:80"
+    environment:
+      # The host name "db" is the service name of the MySQL container
+      DB_HOST: db
+      DB_NAME: studentdb
+      DB_USER: studentuser
+      DB_PASSWORD: studentpassword
+
+# Named volume managed by Docker
+volumes:
+  student_db_data:

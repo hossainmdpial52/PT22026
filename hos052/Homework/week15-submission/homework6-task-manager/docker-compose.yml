@@ -1,0 +1,65 @@
+services:
+  # MySQL database service
+  db:
+    image: mysql:8.0
+    container_name: task-db
+    restart: unless-stopped
+    environment:
+      # Credentials are read from the .env file
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    volumes:
+      # Persistent storage so task records are not lost
+      - task_db_data:/var/lib/mysql
+    networks:
+      - task-network
+    healthcheck:
+      # Checks if MySQL is ready to accept connections
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-p${MYSQL_ROOT_PASSWORD}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # Flask REST API service
+  backend:
+    build: ./backend
+    container_name: task-backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      # "db" is the service name of the MySQL container
+      DB_HOST: db
+      DB_NAME: ${MYSQL_DATABASE}
+      DB_USER: ${MYSQL_USER}
+      DB_PASSWORD: ${MYSQL_PASSWORD}
+    ports:
+      # Optional: lets you test the API directly at http://localhost:5001
+      - "5001:5000"
+    networks:
+      - task-network
+
+  # Nginx service that serves the HTML/CSS/JavaScript frontend
+  frontend:
+    build: ./frontend
+    container_name: task-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      # Map host port 8082 to container port 80
+      - "8082:80"
+    networks:
+      - task-network
+
+# One network so all containers can reach each other by service name
+networks:
+  task-network:
+    driver: bridge
+
+# Named volume managed by Docker
+volumes:
+  task_db_data:
